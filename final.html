@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> 💌</title>
+    <style>
+        :root{
+            --card-bg: rgba(255,255,255,0.9);
+            --accent1: #ff89c6;
+            --accent2: #ffd6eb;
+            --text: #4a2030;
+
+            --bg-start-happy: #ffe6f2;
+            --bg-mid-happy: #ffd6eb;
+            --bg-end-happy: #ffeaf7;
+
+            --bg-start-sad: #a0aec0;
+            --bg-mid-sad: #718096;
+            --bg-end-sad: #4a5568;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, 'Inter', Arial, sans-serif;}
+        body{
+            background:linear-gradient(135deg,var(--bg-start-happy),var(--bg-mid-happy),var(--bg-end-happy));
+            height:100vh;
+            overflow:hidden;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            transition: background 1s ease-in-out;
+        }
+        body.sad-mood{
+            background:linear-gradient(135deg,var(--bg-start-sad),var(--bg-mid-sad),var(--bg-end-sad));
+        }
+
+
+        .slides {
+            position:relative;
+            width:100vw;
+            height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            z-index:2;
+        }
+        .slide {
+            position:absolute;
+            width:90%;
+            max-width:800px;
+            padding:40px;
+            border-radius:22px;
+            text-align:center;
+            background:var(--card-bg);
+            box-shadow:0 12px 40px rgba(80,30,60,0.08);
+            color:var(--text);
+            opacity:0;
+            transform:translateY(30px);
+            transition:all .6s cubic-bezier(.2,.9,.25,1);
+            pointer-events:none;
+        }
+        .slide.active{
+            opacity:1;
+            transform:translateY(0);
+            pointer-events:auto;
+        }
+
+        h1{font-size: 2.8em; color:var(--text);margin-bottom:18px;}
+        h2{font-size: 1.8em; color:var(--text);margin-bottom:18px;}
+        p{font-size: 1.1em; color:var(--text);margin-bottom:16px;}
+
+
+        #slide4 {
+            background: transparent;
+            box-shadow: none;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+        #slide4 #readyQuestion,
+        #slide4 #countdownDisplay {
+            color: var(--text);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            transition: opacity 0.3s;
+        }
+        #countdownDisplay {
+            font-size: 10em !important;
+            font-weight: 900;
+        }
+
+
+        .btns{margin-top:24px; display:flex; gap:16px; justify-content:center; flex-wrap:wrap; transition: opacity 0.3s;}
+        .btn{
+            background:linear-gradient(90deg,var(--accent1),var(--accent2));
+            border:none;
+            color:#fff;
+            padding:14px 28px;
+            border-radius:14px;
+            cursor:pointer;
+            font-weight:700;
+            font-size: 1.1em;
+            box-shadow:0 6px 18px rgba(255,120,160,0.18);
+            transition:transform .14s ease;
+            margin:6px;
+        }
+        .btn:hover{
+            transform:translateY(-4px) scale(1.02);
+            box-shadow:0 10px 20px rgba(255,120,160,0.25);
+        }
+
+        input[type=password]{
+            padding:14px;
+            width:70%;
+            max-width:350px;
+            border-radius:12px;
+            border:1px solid #bbb;
+            text-align:center;
+            font-size:1.1em;
+            margin-top:18px;
+        }
+
+
+        .ftext{
+            position:fixed;
+            top:-40px;
+            font-size:24px;
+            color:#ff80c8;
+            opacity:.7;
+            animation:fmove 6s linear infinite;
+        }
+        @keyframes fmove{
+            0%{transform:translateY(0) scale(1);}
+            100%{transform:translateY(120vh) scale(0.6); opacity:0;}
+        }
+
+
+        .shake-strong{animation:shakeStrong .5s;}
+        @keyframes shakeStrong{
+            0%{transform:translateX(0) rotate(0)}
+            15%{transform:translateX(-15px) rotate(-3deg)}
+            30%{transform:translateX(15px) rotate(3deg)}
+            45%{transform:translateX(-10px) rotate(-2deg)}
+            60%{transform:translateX(10px) rotate(2deg)}
+            75%{transform:translateX(-5px) rotate(-1deg)}
+            100%{transform:translateX(0) rotate(0)}
+        }
+
+
+        .heart-break {
+            animation: heartBreakAnime .7s forwards;
+            pointer-events: none;
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes heartBreakAnime {
+            0% { transform: scale(1) rotate(0); opacity: 1; }
+            50% { transform: scale(1.1) rotate(5deg); opacity: 0.8; }
+            100% { transform: translateY(150px) scale(0.2) rotate(45deg); opacity: 0; }
+        }
+
+        #videoOverlay {
+            display: none !important;
+        }
+
+        #sadMessage {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            color: #cdcdcd;
+            font-size: 4em;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            pointer-events: none;
+            display: none;
+        }
+
+        .type-char {
+            display:inline-block;
+            opacity:0;
+            transform:translateY(12px) rotate(-8deg);
+            padding: 0 0.5px;
+        }
+
+
+        #gifContainerFinal, #happyGifContainer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        #gifContainerFinal.visible, #happyGifContainer.visible {
+            opacity: 1;
+        }
+        #finalGif, #happyGif {
+            max-width: 100%;
+            max-height: 400px;
+            width: auto;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(255,100,140,0.5);
+            display: block;
+        }
+        .message-text {
+            font-size: 1.5em;
+            color: var(--accent1);
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px var(--accent2);
+        }
+    </style>
+</head>
+<body onload="initApp()">
+
+    <div id="floatingContainer"></div>
+
+    <div class="heart-overlay" id="heartOverlay" style="display:none;">
+        <div class="broken-heart">💔</div>
+    </div>
+
+    <div id="sadMessage">DM SAO ANH DÁM </div>
+
+    <div class="slides" id="slides">
+        <div class="slide" id="slide1">
+            <h1 id="title1" style="min-height: 50px;"></h1>
+            <p id="greetQuestion" style="min-height: 40px;"></p>
+            <div class="btns" id="slide1Btns" style="opacity: 0; transition: opacity 0.5s;">
+                <button class="btn" onclick="chooseYes()">Có </button>
+                <button class="btn" onclick="chooseNo()">Không </button>
+            </div>
+        </div>
+
+        <div class="slide" id="slide2" style="z-index:-1;">
+            <h2>Chuẩn bị mở cánh cửa bí mật nài...</h2>
+            <input type="password" id="pwd" placeholder="Nhập mật khẩu">
+            <br>
+            <button class="btn" onclick="checkPwd()">Xác nhận</button>
+            <p id="pwdMsg" style="margin-top:10px; font-weight:700; color:#ff5cbf;"></p>
+        </div>
+
+        <div class="slide" id="slide4" style="z-index:-1;">
+            <h2 id="readyQuestion" style="min-height:40px;"></h2>
+            <div class="btns" id="slide4Btns">
+                <button class="btn" onclick="startCountdown()">Bắt đầu! 🔥</button>
+            </div>
+            <div id="countdownDisplay" style="font-size: 10em; font-weight: 900; margin-top: 30px; color: var(--accent1);"></div>
+        </div>
+
+        <div class="slide" id="slide5" style="z-index:-1;">
+            <h2 class="message-text">BIẾT NGAY! TÔI HIỂU ANH QUÁ MÀ! </h2>
+            <p>Tôi biết anh sẽ chọn Có mà, nếu chọn không thì tôi cho anh ăn đúm ngay!</p>
+            <div id="happyGifContainer">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = "3011190219101101";
+
+        const YES_GIF_URL = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOG55c2I1dHptaWN4dXlqdzMyYTE5MGJwdDJ1M2R6ZzU0NDBhYmtydiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/26FLdmIp6wJr91JAI/giphy.gif";
+
+        const FINAL_SECRET_GIF_URL = "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3a2dld25ucjkxNHMzZWhmNXpyZmN1eGJ3YWg2dHNuZGo2dDd6YmY4MSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/GrB9uThYsoU3C/giphy.gif";
+
+      
+        const CUTE_MSG_PARTS = [
+            "Không biết phải nói như nào nhưng hình như tôi thích anh thật cmnr... Clm không biết nữa... DM sao tôi có thể nói     ra những lời như thế này nhở? Có vẻ như tôi không hợp   với mấy chuyện yêu đương rồi!!! COI NHƯ TÔI CHƯA NÓI GÌ ĐI",
+            "Thành thật mà nói thì qua những lầnn nhắn tin qua lạii với anh, thì tôi thấy anh cụng đúng gu tôi vcl🙄. Với cái tính của tôi, nói chuyện được tới bây giờ thì tôi thấy anh đỉnh vc 😐",
+            "Anh đa tài nài, nói chuyện cute nài, hài hước nài, chỉ do    tôi khó tính mà thôi! Thôi thì được đến đây hay đến đếy vậy😪",
+            "Thông cảm NGU VĂN với vốn từ hạn hẹp nên viết hơi lủng củng, à thì còn nhiều cái muốn nói lắm nhưng mà không biết nên nói thế nào nên dừng ở đây  vậy 🙄🙄",
+            
+        ];
+
+        const S1_TITLE = "Xin chào !!!";
+        const S1_QUESTION = "Muốn khám phá bí mật không? ";
+
+        const heartOverlay = document.getElementById('heartOverlay');
+        const sadMessage = document.getElementById('sadMessage');
+        const slide1Btns = document.getElementById('slide1Btns');
+        const happyGifContainer = document.getElementById('happyGifContainer');
+        const slidesContainer = document.getElementById('slides');
+        const HAPPY_EMOJIS = ["💖", "💞", "💘", "🌸", "✨", "🩷", "💕", "🎀", "🍭"];
+        const SAD_EMOJIS = ["😢", "😭", "🌧️", "💔", "🥀", "💧", "😔", "☹️"];
+        let floatInterval;
+        let currentEmojis = HAPPY_EMOJIS;
+        let currentMsgPartIndex = 0;
+
+        
+        function createSecretSlides() {
+            for (let i = 0; i < CUTE_MSG_PARTS.length; i++) {
+                const slideIndex = 50 + i; 
+                const newSlide = document.createElement('div');
+                newSlide.className = 'slide';
+                newSlide.id = `slide${slideIndex}`;
+                newSlide.style.zIndex = -1;
+
+                if (i < CUTE_MSG_PARTS.length - 1) {
+          
+                    newSlide.innerHTML = `
+                        <h2 id="msgText${slideIndex}" style="min-height:100px; font-size: 1.5em; color: var(--text);"></h2>
+                        <div class="btns" style="margin-top: 40px;">
+                            <button class="btn" onclick="showSecretMessageSlide(${i + 1})">Tiếp theo ➡️</button>
+                        </div>
+                    `;
+                } else {
+            
+                    newSlide.innerHTML = `
+                        <h2 id="msgText${slideIndex}" style="min-height:100px; font-size: 1.5em; color: var(--text);"></h2>
+                        <div id="gifContainerFinal"></div>
+                    `;
+                }
+
+                slidesContainer.appendChild(newSlide);
+            }
+        }
+
+
+        function applyTypingEffect(elementId, text, delay, callback) {
+            const txtArea = document.getElementById(elementId);
+            txtArea.innerHTML = '';
+
+            const chars = Array.from(text);
+
+            for(let i=0; i < chars.length; i++){
+                const char = chars[i];
+                const c = document.createElement('span');
+
+                if (char === ' ') {
+                    c.innerHTML = '&nbsp;';
+                } else {
+                    c.textContent = char;
+                }
+
+                c.className = 'type-char';
+                txtArea.appendChild(c);
+            }
+
+            const spans = txtArea.querySelectorAll('span');
+            let totalDelay = 0;
+            for(let i=0;i<spans.length;i++){
+                setTimeout(()=>{
+                    spans[i].style.opacity=1;
+                    spans[i].style.transform='translateY(0) rotate(0)';
+                }, i * delay);
+                totalDelay = i * delay;
+            }
+
+            if (callback) {
+                setTimeout(callback, totalDelay + delay + 50);
+            }
+        }
+
+        function runSlide1Typing() {
+            applyTypingEffect('title1', S1_TITLE, 100, () => {
+                applyTypingEffect('greetQuestion', S1_QUESTION, 90, () => {
+                    slide1Btns.style.opacity = 1;
+                });
+            });
+        }
+
+
+        function startFloatingEmojis(emojis) {
+            if (floatInterval) clearInterval(floatInterval);
+            currentEmojis = emojis;
+            document.querySelectorAll('.ftext').forEach(f => f.remove());
+
+
+            floatInterval = setInterval(() => {
+                const f = document.createElement('div');
+                f.className = 'ftext';
+                f.style.left = Math.random() * 90 + 'vw';
+                f.textContent = currentEmojis[Math.floor(Math.random() * currentEmojis.length)];
+                f.style.animationDuration = (4 + Math.random() * 6) + 's';
+                f.style.fontSize = (16 + Math.random() * 32) + 'px';
+                if (emojis === SAD_EMOJIS) {
+                     f.style.color = '#6a8ad';
+                } else {
+                     f.style.color = '#ff80c8';
+                }
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 6000);
+            }, 300);
+        }
+
+        function floodSadEmojis() {
+            if (floatInterval) clearInterval(floatInterval);
+            document.querySelectorAll('.ftext').forEach(f => f.remove());
+
+            let floodCount = 0;
+            const maxFlood = 100;
+
+            const floodInterval = setInterval(() => {
+                if (floodCount >= maxFlood) {
+                    clearInterval(floodInterval);
+                    return;
+                }
+
+                const f = document.createElement('div');
+                f.className = 'ftext';
+                f.textContent = SAD_EMOJIS[Math.floor(Math.random() * SAD_EMOJIS.length)];
+                f.style.left = Math.random() * 90 + 'vw';
+                f.style.animationDuration = (2 + Math.random() * 3) + 's';
+                f.style.fontSize = (30 + Math.random() * 50) + 'px';
+                f.style.opacity = 0.9;
+                f.style.color = '#6a8ad';
+
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 5000);
+                floodCount++;
+            }, 50);
+        }
+
+        function showSlide(n) {
+            document.querySelectorAll('.slide').forEach(s => {
+                s.classList.remove('active');
+                s.style.zIndex = -1;
+            });
+            const el = document.getElementById('slide' + n);
+            if (el) {
+                el.classList.add('active');
+                el.style.zIndex = 10;
+            }
+        }
+
+        function chooseYes() {
+            sadMessage.style.opacity = 0;
+            sadMessage.style.display = 'none';
+            document.body.classList.remove('sad-mood');
+            startFloatingEmojis(HAPPY_EMOJIS);
+
+            showSlide(5);
+            happyGifContainer.innerHTML = `<img id="happyGif" src="${YES_GIF_URL}" alt="Happy GIF">`;
+            happyGifContainer.classList.add('visible');
+
+            setTimeout(() => {
+                happyGifContainer.classList.remove('visible');
+                showSlide(2);
+            }, 3000);
+        }
+
+
+        function chooseNo() {
+            const s1 = document.getElementById('slide1');
+
+            document.body.classList.add('sad-mood');
+            floodSadEmojis();
+
+            s1.classList.add('shake-strong');
+            heartOverlay.style.display = 'flex';
+            s1.classList.add('heart-break');
+
+            slide1Btns.style.pointerEvents = 'none';
+
+            sadMessage.style.display = 'block';
+            setTimeout(() => {
+                sadMessage.style.opacity = 1;
+            }, 2000);
+
+            setTimeout(() => {
+                heartOverlay.style.display = 'none';
+                startFloatingEmojis(SAD_EMOJIS);
+            }, 800);
+        }
+
+        function startCountdown() {
+            const countdownDisplay = document.getElementById('countdownDisplay');
+            const readyQuestion = document.getElementById('readyQuestion');
+            const startButton = document.getElementById('slide4Btns');
+
+            readyQuestion.style.opacity = 0;
+            startButton.style.opacity = 0;
+            countdownDisplay.style.opacity = 1;
+
+            let count = 3;
+
+            const countdownInterval = setInterval(() => {
+                if (count > 0) {
+                    countdownDisplay.textContent = count;
+                } else {
+                    clearInterval(countdownInterval);
+                    countdownDisplay.textContent = "✨";
+
+                    setTimeout(() => {
+                       
+                        showSecretMessageSlide(0);
+                    }, 500);
+                }
+                count--;
+            }, 1000);
+        }
+
+
+        function checkPwd() {
+            const pwdInput = document.getElementById('pwd');
+            const pwdMsg = document.getElementById('pwdMsg');
+            const pwd = pwdInput.value.trim();
+
+            if (pwd === PASSWORD) {
+                pwdMsg.textContent = "Đúng òi! Anh được đếy ✨";
+                pwdInput.disabled = true;
+
+                sadMessage.style.opacity = 0;
+                sadMessage.style.display = 'none';
+                document.body.classList.remove('sad-mood');
+                startFloatingEmojis(HAPPY_EMOJIS);
+
+                setTimeout(() => {
+                    showSlide(4);
+                    document.getElementById('readyQuestion').textContent = "Anh đã sẵn sàng cho bí mật này chưa? 🥳";
+                    document.getElementById('countdownDisplay').textContent = "";
+                    document.getElementById('slide4Btns').style.opacity = 1;
+                    document.getElementById('readyQuestion').style.opacity = 1;
+                }, 1000);
+
+            } else {
+                pwdMsg.textContent = "DM, VẬY MÀ CŨNG ĐỂ SAI À ?! ❌";
+
+                const s2 = document.getElementById('slide2');
+                s2.classList.add('shake-strong');
+                setTimeout(() => {
+                    s2.classList.remove('shake-strong');
+                    pwdInput.value = '';
+                }, 500);
+            }
+        }
+
+        function showSecretMessageSlide(index) {
+            if (index >= CUTE_MSG_PARTS.length) {
+                console.error("Index out of bounds for secret message slides.");
+                return;
+            }
+
+            currentMsgPartIndex = index;
+            const slideId = 50 + index;
+            const msgElementId = `msgText${slideId}`;
+            const slideElement = document.getElementById(`slide${slideId}`);
+
+            showSlide(slideId);
+
+           
+            applyTypingEffect(msgElementId, CUTE_MSG_PARTS[index], 80, () => {
+               
+                if (index === CUTE_MSG_PARTS.length - 1) {
+
+                    const finalGifContainer = document.getElementById('gifContainerFinal');
+                    finalGifContainer.innerHTML = `<img id="finalGif" src="${FINAL_SECRET_GIF_URL}" alt="Final Secret GIF">`;
+                    finalGifContainer.classList.add('visible');
+
+                     finalGifContainer.style.marginTop = '30px';
+                     finalGifContainer.style.display = 'flex';
+                     finalGifContainer.style.justifyContent = 'center';
+                     finalGifContainer.style.opacity = 0;
+                     setTimeout(() => finalGifContainer.style.opacity = 1, 100);
+
+                    
+                    const finalGifImg = document.getElementById('finalGif');
+                    if (finalGifImg) {
+                        finalGifImg.style.maxWidth = '100%';
+                        finalGifImg.style.maxHeight = '400px';
+                        finalGifImg.style.borderRadius = '15px';
+                        finalGifImg.style.boxShadow = '0 8px 30px rgba(255,100,140,0.5)';
+                    }
+                }
+               
+            });
+        }
+
+
+        function initApp() {
+            createSecretSlides(); 
+            startFloatingEmojis(HAPPY_EMOJIS);
+            showSlide(1);
+            setTimeout(runSlide1Typing, 600);
+        }
+    </script>
+</body>
+</html>
